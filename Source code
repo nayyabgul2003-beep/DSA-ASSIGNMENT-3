@@ -1,0 +1,667 @@
+#include <iostream>
+#include <string>
+#include <ctime>
+using namespace std;const string STUDENT_NAME = "Nayyab Gul";
+const string ROLL_NUMBER = "F24-0649";
+const int RR = 49;
+const int T = 4;
+const int U = 9;
+const int N = 8 + (RR % 5);
+const int VIP_ID = RR * 100 + 99;
+const int EXISTING_ID = RR * 100 + ((RR % N) + 1);
+const int MISSING_ID = RR * 100;
+struct Record {
+    int id;
+    string name;
+    string details;
+    int priority;
+};
+Record records[N];
+void generateRecords() {
+    string names[N] = {
+        "Nayyab Gul", "Ali Khan", "Sara Ahmed",
+        "Usman Malik", "Ayesha Noor", "Hamza Ali",
+        "Fatima Shah", "Bilal Ahmad", "Zainab Khan",
+        "Hassan Raza", "Maryam Iqbal", "Ahmed Rafiq"
+    };
+    string details[N] = {
+        "Road accident patient", "Heart emergency",
+        "Severe injury", "Breathing problem",
+        "Medical emergency", "Accident victim",
+        "High fever emergency", "Critical patient",
+        "Emergency transport", "Chest pain patient",
+        "Injury emergency", "Urgent medical case"
+    };
+    for (int i = 0; i < N; i++) {
+        int k = i + 1;
+
+        records[i].id = RR * 100 + k;
+        records[i].name = names[i];
+        records[i].details = details[i];
+        records[i].priority =
+            ((k * (U + 2) + T) % 3) + 1;
+    }
+}
+void displayRecord(Record r) {
+
+    cout << "ID: " << r.id
+         << " | Name: " << r.name
+         << " | Details: " << r.details
+         << " | Priority: " << r.priority << endl;
+}
+void displayBanner() {
+    time_t now = time(0);
+    tm *localTime = localtime(&now);
+    cout << "\n============================================\n";
+    cout << "       DATA STRUCTURES AND ALGORITHMS\n";
+    cout << "               ASSIGNMENT 3\n";
+    cout << "============================================\n";
+    cout << "Student Name: " << STUDENT_NAME << endl;
+    cout << "Roll Number: " << ROLL_NUMBER << endl;
+    cout << "Date: " << localTime->tm_mday << "-"
+         << localTime->tm_mon + 1 << "-"
+         << localTime->tm_year + 1900 << endl;
+    cout << "Time: " << localTime->tm_hour << ":"
+         << localTime->tm_min << ":"
+         << localTime->tm_sec << endl;
+    cout << "============================================\n";
+}
+struct QueueNode {
+    Record data;
+    QueueNode* next;
+};
+class Queue {
+private:
+    QueueNode* frontNode;
+    QueueNode* rearNode;
+    int count;
+public:
+    Queue() {
+        frontNode = NULL;
+        rearNode = NULL;
+        count = 0;
+    }
+    bool isEmpty() {
+        return frontNode == NULL;
+    }
+    void enqueue(Record r) {
+        QueueNode* newNode = new QueueNode;
+        newNode->data = r;
+        newNode->next = NULL;
+        if (isEmpty()) {
+            frontNode = rearNode = newNode;
+        }
+        else {
+            rearNode->next = newNode;
+            rearNode = newNode;
+        }
+        count++;
+    }
+    void dequeue() {
+        if (isEmpty()) {
+            cout << "Queue is empty! Cannot dequeue.\n";
+            return;
+        }
+        QueueNode* temp = frontNode;
+        cout << "Dequeued Record: ";
+        displayRecord(temp->data);
+        frontNode = frontNode->next;
+        if (frontNode == NULL) {
+            rearNode = NULL;
+        }
+        delete temp;
+        count--;
+    }
+
+    void front() {
+
+        if (isEmpty()) {
+            cout << "Queue is empty.\n";
+            return;
+        }
+
+        cout << "Front Record: ";
+        displayRecord(frontNode->data);
+    }
+
+    void display() {
+
+        if (isEmpty()) {
+            cout << "Queue is empty.\n";
+            return;
+        }
+
+        QueueNode* temp = frontNode;
+
+        cout << "\nQUEUE RECORDS (FIFO)\n";
+
+        while (temp != NULL) {
+            displayRecord(temp->data);
+            temp = temp->next;
+        }
+
+        cout << "Total Queue Size: " << count << endl;
+    }
+
+    void showFrontRearSize() {
+
+        if (isEmpty()) {
+            cout << "Queue is empty.\n";
+            return;
+        }
+
+        cout << "Front ID: " << frontNode->data.id << endl;
+        cout << "Rear ID: " << rearNode->data.id << endl;
+        cout << "Queue Size: " << count << endl;
+    }
+
+    ~Queue() {
+
+        while (!isEmpty()) {
+            QueueNode* temp = frontNode;
+            frontNode = frontNode->next;
+            delete temp;
+        }
+
+        rearNode = NULL;
+    }
+};
+
+void queuePart() {
+
+    cout << "\n========== PART 1: QUEUE ==========\n";
+
+    Queue q;
+
+    cout << "\nInserting all records into Queue:\n";
+
+    for (int i = 0; i < N; i++) {
+        q.enqueue(records[i]);
+    }
+
+    q.display();
+
+    cout << "\nDequeue First Three Records:\n";
+
+    for (int i = 0; i < 3; i++) {
+        cout << "\nOperation " << i + 1 << endl;
+        q.dequeue();
+        q.showFrontRearSize();
+    }
+
+    cout << "\nRemaining Queue:\n";
+    q.display();
+
+    cout << "\nTesting Empty Queue:\n";
+
+    Queue emptyQueue;
+    emptyQueue.dequeue();
+}
+struct PriorityNode {
+    Record data;
+    PriorityNode* next;
+};
+
+class PriorityQueue {
+
+private:
+    PriorityNode* head;
+
+public:
+
+    PriorityQueue() {
+        head = NULL;
+    }
+
+    bool isEmpty() {
+        return head == NULL;
+    }
+
+    void insert(Record r) {
+
+        PriorityNode* newNode = new PriorityNode;
+
+        newNode->data = r;
+        newNode->next = NULL;
+
+        // Priority 1 is highest priority
+
+        if (head == NULL ||
+            r.priority < head->data.priority) {
+
+            newNode->next = head;
+            head = newNode;
+        }
+        else {
+
+            PriorityNode* temp = head;
+
+            while (temp->next != NULL &&
+                   temp->next->data.priority <= r.priority) {
+
+                temp = temp->next;
+            }
+
+            newNode->next = temp->next;
+            temp->next = newNode;
+        }
+    }
+
+    void display() {
+
+        if (isEmpty()) {
+            cout << "Priority Queue is empty.\n";
+            return;
+        }
+
+        PriorityNode* temp = head;
+
+        while (temp != NULL) {
+            displayRecord(temp->data);
+            temp = temp->next;
+        }
+    }
+
+    void serve() {
+
+        if (isEmpty()) {
+            cout << "Priority Queue is empty.\n";
+            return;
+        }
+
+        PriorityNode* temp = head;
+
+        cout << "Serving Patient: ";
+        displayRecord(temp->data);
+
+        head = head->next;
+        delete temp;
+    }
+
+    ~PriorityQueue() {
+
+        while (head != NULL) {
+            PriorityNode* temp = head;
+            head = head->next;
+            delete temp;
+        }
+    }
+};
+
+void priorityQueuePart() {
+
+    cout << "\n========== PART 2: PRIORITY QUEUE ==========\n";
+
+    PriorityQueue pq;
+
+    cout << "\nInserting Original Records:\n";
+
+    for (int i = 0; i < N; i++) {
+
+        cout << "\nInserting Record: "
+             << records[i].id << endl;
+
+        pq.insert(records[i]);
+
+        cout << "Updated Priority Queue:\n";
+        pq.display();
+    }
+    Record vip;
+
+    vip.id = VIP_ID;
+    vip.name = "VIP Emergency Patient";
+    vip.details = "Critical emergency case";
+    vip.priority = 1;
+
+    cout << "\nInserting VIP Patient:\n";
+    displayRecord(vip);
+
+    pq.insert(vip);
+
+    cout << "\nPriority Queue After VIP Insertion:\n";
+    pq.display();
+
+    cout << "\nServing All Patients by Priority:\n";
+
+    while (!pq.isEmpty()) {
+        pq.serve();
+    }
+
+    cout << "\nTesting Empty Priority Queue:\n";
+    pq.serve();
+}
+struct DequeNode {
+    Record data;
+    DequeNode* next;
+    DequeNode* prev;
+};
+
+class Deque {
+
+private:
+    DequeNode* frontNode;
+    DequeNode* rearNode;
+
+public:
+
+    Deque() {
+        frontNode = NULL;
+        rearNode = NULL;
+    }
+
+    bool isEmpty() {
+        return frontNode == NULL;
+    }
+
+    void insertFront(Record r) {
+
+        DequeNode* newNode = new DequeNode;
+
+        newNode->data = r;
+        newNode->prev = NULL;
+        newNode->next = frontNode;
+
+        if (isEmpty()) {
+            rearNode = newNode;
+        }
+        else {
+            frontNode->prev = newNode;
+        }
+
+        frontNode = newNode;
+    }
+
+    void insertRear(Record r) {
+
+        DequeNode* newNode = new DequeNode;
+
+        newNode->data = r;
+        newNode->next = NULL;
+        newNode->prev = rearNode;
+
+        if (isEmpty()) {
+            frontNode = newNode;
+        }
+        else {
+            rearNode->next = newNode;
+        }
+
+        rearNode = newNode;
+    }
+
+    void deleteFront() {
+
+        if (isEmpty()) {
+            cout << "Deque is empty.\n";
+            return;
+        }
+
+        DequeNode* temp = frontNode;
+
+        cout << "Deleted Front: ";
+        displayRecord(temp->data);
+
+        frontNode = frontNode->next;
+
+        if (frontNode == NULL) {
+            rearNode = NULL;
+        }
+        else {
+            frontNode->prev = NULL;
+        }
+
+        delete temp;
+    }
+
+    void deleteRear() {
+
+        if (isEmpty()) {
+            cout << "Deque is empty.\n";
+            return;
+        }
+
+        DequeNode* temp = rearNode;
+
+        cout << "Deleted Rear: ";
+        displayRecord(temp->data);
+
+        rearNode = rearNode->prev;
+
+        if (rearNode == NULL) {
+            frontNode = NULL;
+        }
+        else {
+            rearNode->next = NULL;
+        }
+
+        delete temp;
+    }
+
+    void display() {
+
+        if (isEmpty()) {
+            cout << "Deque is empty.\n";
+            return;
+        }
+
+        DequeNode* temp = frontNode;
+
+        cout << "\nDeque (Front to Rear):\n";
+
+        while (temp != NULL) {
+            displayRecord(temp->data);
+            temp = temp->next;
+        }
+    }
+
+    ~Deque() {
+
+        while (frontNode != NULL) {
+            DequeNode* temp = frontNode;
+            frontNode = frontNode->next;
+            delete temp;
+        }
+
+        rearNode = NULL;
+    }
+};
+
+void dequePart() {
+
+    cout << "\n========== PART 3: DEQUE ==========\n";
+
+    Deque dq;
+
+    cout << "\nInserting Original Records at Rear:\n";
+
+    for (int i = 0; i < N; i++) {
+
+        dq.insertRear(records[i]);
+
+        cout << "Inserted at Rear: "
+             << records[i].id << endl;
+    }
+
+    dq.display();
+
+    Record vip;
+
+    vip.id = VIP_ID;
+    vip.name = "VIP Emergency Patient";
+    vip.details = "Critical emergency case";
+    vip.priority = 1;
+
+    cout << "\nInserting VIP Record at Front:\n";
+
+    dq.insertFront(vip);
+    dq.display();
+
+    cout << "\nRemoving Most Recently Arrived Record:\n";
+
+    dq.deleteRear();
+    dq.display();
+
+    cout << "\nDeleting Front Record:\n";
+
+    dq.deleteFront();
+    dq.display();
+
+    cout << "\nDeleting Rear Record:\n";
+
+    dq.deleteRear();
+    dq.display();
+
+    cout << "\nTesting Empty Deque:\n";
+
+    Deque emptyDeque;
+    emptyDeque.deleteFront();
+    emptyDeque.deleteRear();
+}
+void linearSearch(int searchID) {
+
+    int comparisons = 0;
+    bool found = false;
+
+    cout << "\nSearching ID: " << searchID << endl;
+
+    for (int i = 0; i < N; i++) {
+
+        comparisons++;
+
+        if (records[i].id == searchID) {
+
+            cout << "Record Found!\n";
+            displayRecord(records[i]);
+
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        cout << "Record Not Found!\n";
+    }
+
+    cout << "Linear Search Comparisons: "
+         << comparisons << endl;
+}
+void bubbleSort(Record arr[]) {
+
+    for (int i = 0; i < N - 1; i++) {
+
+        for (int j = 0; j < N - i - 1; j++) {
+
+            if (arr[j].id > arr[j + 1].id) {
+
+                Record temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+void binarySearch(Record arr[], int searchID) {
+
+    int low = 0;
+    int high = N - 1;
+    int comparisons = 0;
+    bool found = false;
+
+    cout << "\nSearching ID: " << searchID << endl;
+
+    while (low <= high) {
+
+        int mid = (low + high) / 2;
+
+        cout << "Low: " << low
+             << " Mid: " << mid
+             << " High: " << high << endl;
+
+        comparisons++;
+
+        if (arr[mid].id == searchID) {
+
+            cout << "Record Found!\n";
+            displayRecord(arr[mid]);
+
+            found = true;
+            break;
+        }
+        else if (arr[mid].id < searchID) {
+
+            low = mid + 1;
+        }
+        else {
+
+            high = mid - 1;
+        }
+    }
+
+    if (!found) {
+        cout << "Record Not Found!\n";
+    }
+
+    cout << "Binary Search Comparisons: "
+         << comparisons << endl;
+}
+void searchingPart() {
+
+    cout << "\n========== PART 4: SEARCHING ==========\n";
+
+    cout << "\nOriginal Unsorted Array:\n";
+
+    for (int i = 0; i < N; i++) {
+        displayRecord(records[i]);
+    }
+
+    cout << "\n--- LINEAR SEARCH ---\n";
+
+    linearSearch(EXISTING_ID);
+    linearSearch(MISSING_ID);
+
+    Record sortedRecords[N];
+
+    for (int i = 0; i < N; i++) {
+        sortedRecords[i] = records[i];
+    }
+
+    bubbleSort(sortedRecords);
+
+    cout << "\nSorted Array:\n";
+
+    for (int i = 0; i < N; i++) {
+        displayRecord(sortedRecords[i]);
+    }
+
+    cout << "\n--- BINARY SEARCH ---\n";
+
+    binarySearch(sortedRecords, EXISTING_ID);
+    binarySearch(sortedRecords, MISSING_ID);
+}
+int main() {
+
+    displayBanner();
+
+    generateRecords();
+
+    cout << "\nPERSONALIZED PARAMETERS\n";
+
+    cout << "RR = " << RR << endl;
+    cout << "T = " << T << endl;
+    cout << "U = " << U << endl;
+
+    cout << "Number of Records N = " << N << endl;
+
+    cout << "VIP ID = " << VIP_ID << endl;
+    cout << "Existing Search ID = " << EXISTING_ID << endl;
+    cout << "Missing Search ID = " << MISSING_ID << endl;
+    cout << "\nAssigned System: Emergency Ambulance Dispatch\n";
+    queuePart();
+    priorityQueuePart();
+    dequePart();
+    searchingPart();
+    cout << "\n============================================\n";
+    cout << "    ASSIGNMENT 3 COMPLETED SUCCESSFULLY\n";
+    cout << "============================================\n";
+    return 0;
+}
